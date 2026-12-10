@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
-import './Lessons.css';
+import './lessons.css';
 
 const emptyForm = {
   student_id: '',
@@ -12,7 +12,7 @@ const emptyForm = {
   start_time: '',
   end_time: '',
   status: 'Scheduled',
-  notes: '',
+  notes: ''
 };
 
 function Lessons() {
@@ -39,30 +39,30 @@ function Lessons() {
     setLoading(true);
     setError('');
 
-    const results = await Promise.all([
-      supabase.from('students').select('id, full_name'),
-      supabase.from('instructors').select('id, full_name'),
-      supabase.from('vehicles').select('id, vehicle_number, model'),
-      supabase.from('lessons').select('*').order('created_at', {
-        ascending: false,
-      }),
-    ]);
+    try {
+      const results = await Promise.all([
+        supabase.from('students').select('id, full_name'),
+        supabase.from('instructors').select('id, full_name'),
+        supabase.from('vehicles').select('id, vehicle_number, model'),
+        supabase.from('lessons').select('*').order('created_at', {
+          ascending: false
+        })
+      ]);
 
-    const [studentResult, instructorResult, vehicleResult, lessonResult] =
-      results;
+      const [studentResult, instructorResult, vehicleResult, lessonResult] = results;
+      const failed = results.find((result) => result.error);
 
-    const failed = results.find((result) => result.error);
+      if (failed) throw failed.error;
 
-    if (failed) {
-      setError(failed.error.message);
-    } else {
       setStudents(studentResult.data || []);
       setInstructors(instructorResult.data || []);
       setVehicles(vehicleResult.data || []);
       setLessons(lessonResult.data || []);
+    } catch (err) {
+      setError(err.message || 'Unable to load lesson information.');
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   function handleChange(event) {
@@ -82,30 +82,34 @@ function Lessons() {
 
     setSaving(true);
 
-    const payload = {
-      ...form,
-      student_id: Number(form.student_id),
-      instructor_id: Number(form.instructor_id),
-      vehicle_id: Number(form.vehicle_id),
-    };
+    try {
+      const payload = {
+        ...form,
+        student_id: Number(form.student_id),
+        instructor_id: Number(form.instructor_id),
+        vehicle_id: Number(form.vehicle_id)
+      };
 
-    const result = editingId
-      ? await supabase
-          .from('lessons')
-          .update(payload)
-          .eq('id', editingId)
-      : await supabase.from('lessons').insert([payload]);
+      const result = editingId
+        ? await supabase.from('lessons').update(payload).eq('id', editingId)
+        : await supabase.from('lessons').insert([payload]);
 
-    if (result.error) {
-      setError(result.error.message);
-    } else {
-      setMessage(editingId ? 'Lesson updated successfully.' : 'Lesson scheduled successfully.');
+      if (result.error) throw result.error;
+
+      setMessage(
+        editingId
+          ? 'Lesson updated successfully.'
+          : 'Lesson scheduled successfully.'
+      );
+
       setForm(emptyForm);
       setEditingId(null);
       await loadData();
+    } catch (err) {
+      setError(err.message || 'Unable to save lesson.');
+    } finally {
+      setSaving(false);
     }
-
-    setSaving(false);
   }
 
   function handleEdit(lesson) {
@@ -118,7 +122,7 @@ function Lessons() {
       start_time: lesson.start_time?.slice(0, 5) || '',
       end_time: lesson.end_time?.slice(0, 5) || '',
       status: lesson.status || 'Scheduled',
-      notes: lesson.notes || '',
+      notes: lesson.notes || ''
     });
 
     setMessage('');
@@ -131,16 +135,21 @@ function Lessons() {
       return;
     }
 
-    const { error: deleteError } = await supabase
-      .from('lessons')
-      .delete()
-      .eq('id', id);
+    setMessage('');
+    setError('');
 
-    if (deleteError) {
-      setError(deleteError.message);
-    } else {
+    try {
+      const { error: deleteError } = await supabase
+        .from('lessons')
+        .delete()
+        .eq('id', id);
+
+      if (deleteError) throw deleteError;
+
       setMessage('Lesson deleted successfully.');
       await loadData();
+    } catch (err) {
+      setError(err.message || 'Unable to delete lesson.');
     }
   }
 
@@ -163,7 +172,7 @@ function Lessons() {
       instructor?.full_name,
       vehicle?.vehicle_number,
       lesson.status,
-      lesson.lesson_date,
+      lesson.lesson_date
     ]
       .join(' ')
       .toLowerCase();
@@ -349,7 +358,11 @@ function Lessons() {
               </button>
 
               {editingId && (
-                <button type="button" className="lesson-cancel-button" onClick={cancelEdit}>
+                <button
+                  type="button"
+                  className="lesson-cancel-button"
+                  onClick={cancelEdit}
+                >
                   Cancel
                 </button>
               )}

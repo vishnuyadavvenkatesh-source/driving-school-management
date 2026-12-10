@@ -1,8 +1,9 @@
+// src/pages/vehicles.jsx
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
-import './Vehicles.css';
+import './vehicles.css';
 
 const initialForm = {
   vehicle_number: '',
@@ -42,7 +43,6 @@ export default function Vehicles() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-
       setVehicles(data || []);
     } catch (err) {
       setError(err.message || 'Unable to load vehicles.');
@@ -53,16 +53,11 @@ export default function Vehicles() {
 
   function handleChange(e) {
     const { name, value } = e.target;
-
-    setForm((previous) => ({
-      ...previous,
-      [name]: value
-    }));
+    setForm((previous) => ({ ...previous, [name]: value }));
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-
     setSaving(true);
     setMessage('');
     setError('');
@@ -78,30 +73,18 @@ export default function Vehicles() {
     };
 
     try {
-      let result;
-
-      if (editingId) {
-        result = await supabase
-          .from('vehicles')
-          .update(vehicleData)
-          .eq('id', editingId);
-      } else {
-        result = await supabase
-          .from('vehicles')
-          .insert([vehicleData]);
-      }
+      const result = editingId
+        ? await supabase.from('vehicles').update(vehicleData).eq('id', editingId)
+        : await supabase.from('vehicles').insert([vehicleData]);
 
       if (result.error) throw result.error;
 
-      setMessage(
-        editingId
-          ? 'Vehicle updated successfully!'
-          : 'Vehicle registered successfully!'
-      );
+      setMessage(editingId
+        ? 'Vehicle updated successfully!'
+        : 'Vehicle registered successfully!');
 
       setForm(initialForm);
       setEditingId(null);
-
       await loadVehicles();
     } catch (err) {
       setError(err.message || 'Unable to save vehicle.');
@@ -112,7 +95,6 @@ export default function Vehicles() {
 
   function handleEdit(vehicle) {
     setEditingId(vehicle.id);
-
     setForm({
       vehicle_number: vehicle.vehicle_number || '',
       vehicle_type: vehicle.vehicle_type || '',
@@ -122,14 +104,9 @@ export default function Vehicles() {
       insurance_expiry: vehicle.insurance_expiry || '',
       fitness_expiry: vehicle.fitness_expiry || ''
     });
-
     setMessage('');
     setError('');
-
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function cancelEdit() {
@@ -140,11 +117,7 @@ export default function Vehicles() {
   }
 
   async function handleDelete(id) {
-    const confirmed = window.confirm(
-      'Are you sure you want to delete this vehicle?'
-    );
-
-    if (!confirmed) return;
+    if (!window.confirm('Are you sure you want to delete this vehicle?')) return;
 
     setDeletingId(id);
     setMessage('');
@@ -159,11 +132,7 @@ export default function Vehicles() {
       if (error) throw error;
 
       setMessage('Vehicle deleted successfully!');
-
-      if (editingId === id) {
-        cancelEdit();
-      }
-
+      if (editingId === id) cancelEdit();
       await loadVehicles();
     } catch (err) {
       setError(err.message || 'Unable to delete vehicle.');
@@ -185,7 +154,6 @@ export default function Vehicles() {
 
   function formatDate(date) {
     if (!date) return '-';
-
     return new Date(`${date}T00:00:00`).toLocaleDateString('en-IN');
   }
 
@@ -202,77 +170,49 @@ export default function Vehicles() {
 
     if (difference < 0) return 'Expired';
     if (difference <= 30) return 'Expiring soon';
-
     return 'Valid';
   }
 
   return (
     <div className="vehicles-page">
-
       <header className="vehicles-header">
         <div>
           <h1>Vehicles Management</h1>
           <p>Manage your driving school vehicles</p>
         </div>
-
-        <button
-          className="back-button"
-          onClick={() => navigate('/dashboard')}
-        >
+        <button className="back-button" onClick={() => navigate('/dashboard')}>
           Back to Dashboard
         </button>
       </header>
 
       <main className="vehicles-content">
-
         <section className="vehicle-stats">
           <div className="vehicle-stat-card">
             <h3>Total Vehicles</h3>
             <p>{vehicles.length}</p>
           </div>
-
           <div className="vehicle-stat-card">
             <h3>Available</h3>
-            <p>
-              {vehicles.filter(v => v.status === 'Available').length}
-            </p>
+            <p>{vehicles.filter((v) => v.status === 'Available').length}</p>
           </div>
-
           <div className="vehicle-stat-card">
             <h3>In Use</h3>
-            <p>
-              {vehicles.filter(v => v.status === 'In Use').length}
-            </p>
+            <p>{vehicles.filter((v) => v.status === 'In Use').length}</p>
           </div>
-
           <div className="vehicle-stat-card">
             <h3>Maintenance</h3>
-            <p>
-              {vehicles.filter(v => v.status === 'Maintenance').length}
-            </p>
+            <p>{vehicles.filter((v) => v.status === 'Maintenance').length}</p>
           </div>
         </section>
 
         <section className="vehicle-form-card">
-          <h2>
-            {editingId ? 'Edit Vehicle' : 'Register New Vehicle'}
-          </h2>
+          <h2>{editingId ? 'Edit Vehicle' : 'Register New Vehicle'}</h2>
 
-          {message && (
-            <p className="success-message" role="status">
-              {message}
-            </p>
-          )}
-
-          {error && (
-            <p className="error-message" role="alert">
-              {error}
-            </p>
-          )}
+          {message && <p className="success-message" role="status">{message}</p>}
+          {error && <p className="error-message" role="alert">{error}</p>}
 
           <form onSubmit={handleSubmit}>
             <div className="vehicle-form-grid">
-
               <label>
                 Vehicle Registration Number *
                 <input
@@ -286,12 +226,7 @@ export default function Vehicles() {
 
               <label>
                 Vehicle Type *
-                <select
-                  name="vehicle_type"
-                  value={form.vehicle_type}
-                  onChange={handleChange}
-                  required
-                >
+                <select name="vehicle_type" value={form.vehicle_type} onChange={handleChange} required>
                   <option value="">Select vehicle type</option>
                   <option value="Two Wheeler">Two Wheeler</option>
                   <option value="Car">Car</option>
@@ -312,11 +247,7 @@ export default function Vehicles() {
 
               <label>
                 Vehicle Status
-                <select
-                  name="status"
-                  value={form.status}
-                  onChange={handleChange}
-                >
+                <select name="status" value={form.status} onChange={handleChange}>
                   <option value="Available">Available</option>
                   <option value="In Use">In Use</option>
                   <option value="Maintenance">Maintenance</option>
@@ -325,51 +256,26 @@ export default function Vehicles() {
 
               <label>
                 Registration Date
-                <input
-                  name="registration_date"
-                  type="date"
-                  value={form.registration_date}
-                  onChange={handleChange}
-                />
+                <input name="registration_date" type="date" value={form.registration_date} onChange={handleChange} />
               </label>
 
               <label>
                 Insurance Expiry Date
-                <input
-                  name="insurance_expiry"
-                  type="date"
-                  value={form.insurance_expiry}
-                  onChange={handleChange}
-                />
+                <input name="insurance_expiry" type="date" value={form.insurance_expiry} onChange={handleChange} />
               </label>
 
               <label className="vehicle-full-width">
                 Fitness Certificate Expiry
-                <input
-                  name="fitness_expiry"
-                  type="date"
-                  value={form.fitness_expiry}
-                  onChange={handleChange}
-                />
+                <input name="fitness_expiry" type="date" value={form.fitness_expiry} onChange={handleChange} />
               </label>
-
             </div>
 
             <div className="vehicle-form-actions">
               <button type="submit" disabled={saving}>
-                {saving
-                  ? 'Saving...'
-                  : editingId
-                    ? 'Update Vehicle'
-                    : 'Register Vehicle'}
+                {saving ? 'Saving...' : editingId ? 'Update Vehicle' : 'Register Vehicle'}
               </button>
-
               {editingId && (
-                <button
-                  type="button"
-                  className="cancel-button"
-                  onClick={cancelEdit}
-                >
+                <button type="button" className="cancel-button" onClick={cancelEdit}>
                   Cancel
                 </button>
               )}
@@ -378,13 +284,11 @@ export default function Vehicles() {
         </section>
 
         <section className="vehicle-list-card">
-
           <div className="vehicle-list-heading">
             <div>
               <h2>Registered Vehicles</h2>
               <p>Total Vehicles: {vehicles.length}</p>
             </div>
-
             <input
               className="vehicle-search"
               type="search"
@@ -415,7 +319,6 @@ export default function Vehicles() {
                     <th>Actions</th>
                   </tr>
                 </thead>
-
                 <tbody>
                   {filteredVehicles.map((vehicle) => (
                     <tr key={vehicle.id}>
@@ -434,21 +337,15 @@ export default function Vehicles() {
                       <td>{expiryStatus(vehicle.fitness_expiry)}</td>
                       <td>
                         <div className="vehicle-actions">
-                          <button
-                            className="edit-button"
-                            onClick={() => handleEdit(vehicle)}
-                          >
+                          <button className="edit-button" onClick={() => handleEdit(vehicle)}>
                             Edit
                           </button>
-
                           <button
                             className="delete-button"
                             disabled={deletingId === vehicle.id}
                             onClick={() => handleDelete(vehicle.id)}
                           >
-                            {deletingId === vehicle.id
-                              ? 'Deleting...'
-                              : 'Delete'}
+                            {deletingId === vehicle.id ? 'Deleting...' : 'Delete'}
                           </button>
                         </div>
                       </td>
@@ -458,9 +355,7 @@ export default function Vehicles() {
               </table>
             </div>
           )}
-
         </section>
-
       </main>
     </div>
   );
