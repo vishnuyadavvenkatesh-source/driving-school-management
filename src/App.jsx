@@ -1,24 +1,31 @@
 
 import { useEffect, useState } from 'react';
-
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
-  Outlet
+  Outlet,
 } from 'react-router-dom';
 
 import { supabase } from './supabase';
 
-// Page imports
 import Login from './pages/Login';
 import Dashboard from './pages/dashboard';
 import Students from './pages/students';
 import Instructors from './pages/instructors';
 import Vehicles from './pages/vehicles';
+import Lessons from './pages/lessons';
 
-// Protect pages from users who are not logged in
+function LoadingScreen() {
+  return (
+    <div className="loading-screen">
+      <h2>Driving School Management</h2>
+      <p>Loading your application...</p>
+    </div>
+  );
+}
+
 function ProtectedRoute({ session }) {
   if (!session) {
     return <Navigate to="/" replace />;
@@ -27,7 +34,6 @@ function ProtectedRoute({ session }) {
   return <Outlet />;
 }
 
-// Redirect logged-in users away from login page
 function LoginRoute({ session }) {
   if (session) {
     return <Navigate to="/dashboard" replace />;
@@ -36,26 +42,6 @@ function LoginRoute({ session }) {
   return <Login />;
 }
 
-// Loading screen
-function LoadingScreen() {
-  return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-        background: '#f5f0e6',
-        color: '#493723',
-        fontSize: '18px',
-        fontFamily: 'Arial, sans-serif'
-      }}
-    >
-      Loading Driving School Management System...
-    </div>
-  );
-}
-
-// Main application routes and authentication
 function AppContent() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -63,38 +49,29 @@ function AppContent() {
   useEffect(() => {
     let mounted = true;
 
-    // Get existing Supabase session
     async function getSession() {
-      try {
-        const { data, error } = await supabase.auth.getSession();
+      const { data, error } = await supabase.auth.getSession();
 
-        if (error) {
-          console.error('Session error:', error.message);
-        }
+      if (!mounted) return;
 
-        if (mounted) {
-          setSession(data?.session ?? null);
-        }
-      } catch (error) {
-        console.error('Authentication error:', error);
-      } finally {
-        if (mounted) {
-          setLoading(false);
-        }
+      if (error) {
+        console.error('Session error:', error.message);
       }
+
+      setSession(data?.session ?? null);
+      setLoading(false);
     }
 
     getSession();
 
-    // Listen for login and logout changes
     const {
-      data: { subscription }
-    } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      if (mounted) {
         setSession(newSession);
         setLoading(false);
       }
-    );
+    });
 
     return () => {
       mounted = false;
@@ -108,39 +85,19 @@ function AppContent() {
 
   return (
     <Routes>
+      {/* Public route */}
+      <Route path="/" element={<LoginRoute session={session} />} />
 
-      {/* Public login page */}
-      <Route
-        path="/"
-        element={<LoginRoute session={session} />}
-      />
-
-      {/* Protected application pages */}
+      {/* Protected routes */}
       <Route element={<ProtectedRoute session={session} />}>
-
-        <Route
-          path="/dashboard"
-          element={<Dashboard />}
-        />
-
-        <Route
-          path="/students"
-          element={<Students />}
-        />
-
-        <Route
-          path="/instructors"
-          element={<Instructors />}
-        />
-
-        <Route
-          path="/vehicles"
-          element={<Vehicles />}
-        />
-
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/students" element={<Students />} />
+        <Route path="/instructors" element={<Instructors />} />
+        <Route path="/vehicles" element={<Vehicles />} />
+        <Route path="/lessons" element={<Lessons />} />
       </Route>
 
-      {/* Handle unknown URLs */}
+      {/* Unknown routes */}
       <Route
         path="*"
         element={
@@ -150,16 +107,16 @@ function AppContent() {
           />
         }
       />
-
     </Routes>
   );
 }
 
-// Root application component
-export default function App() {
+function App() {
   return (
     <BrowserRouter>
       <AppContent />
     </BrowserRouter>
   );
 }
+
+export default App;
