@@ -10,13 +10,16 @@ import {
 
 import { supabase } from './supabase';
 
+// Page imports
 import Login from './pages/Login';
 import Dashboard from './pages/dashboard';
 import Students from './pages/students';
 import Instructors from './pages/instructors';
 import Vehicles from './pages/vehicles';
 import Lessons from './pages/lessons';
+import Payments from './pages/payments';
 
+// Loading screen
 function LoadingScreen() {
   return (
     <div className="loading-screen">
@@ -26,6 +29,7 @@ function LoadingScreen() {
   );
 }
 
+// Protect pages from unauthenticated users
 function ProtectedRoute({ session }) {
   if (!session) {
     return <Navigate to="/" replace />;
@@ -34,6 +38,7 @@ function ProtectedRoute({ session }) {
   return <Outlet />;
 }
 
+// Redirect logged-in users away from login
 function LoginRoute({ session }) {
   if (session) {
     return <Navigate to="/dashboard" replace />;
@@ -42,6 +47,7 @@ function LoginRoute({ session }) {
   return <Login />;
 }
 
+// Main application content
 function AppContent() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -86,15 +92,19 @@ function AppContent() {
   return (
     <Routes>
       {/* Public route */}
-      <Route path="/" element={<LoginRoute session={session} />} />
+      <Route
+        path="/"
+        element={<LoginRoute session={session} />}
+      />
 
-      {/* Protected routes */}
+      {/* Protected application routes */}
       <Route element={<ProtectedRoute session={session} />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/students" element={<Students />} />
         <Route path="/instructors" element={<Instructors />} />
         <Route path="/vehicles" element={<Vehicles />} />
         <Route path="/lessons" element={<Lessons />} />
+        <Route path="/payments" element={<Payments />} />
       </Route>
 
       {/* Unknown routes */}
@@ -111,6 +121,7 @@ function AppContent() {
   );
 }
 
+// Root component
 function App() {
   return (
     <BrowserRouter>
