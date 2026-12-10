@@ -5,16 +5,31 @@ import {
   Routes,
   Route,
   Navigate,
-  Outlet
+  Outlet,
 } from 'react-router-dom';
 
 import { supabase } from './supabase';
 
+// Page imports
 import Login from './pages/Login';
 import Dashboard from './pages/dashboard';
 import Students from './pages/students';
+import Instructors from './pages/instructors';
+import Vehicles from './pages/vehicles';
+import Lessons from './pages/lessons';
+import Payments from './pages/payments';
 
-// Protect pages from users who are not logged in
+// Loading screen
+function LoadingScreen() {
+  return (
+    <div className="loading-screen">
+      <h2>Driving School Management</h2>
+      <p>Loading your application...</p>
+    </div>
+  );
+}
+
+// Protect pages from unauthenticated users
 function ProtectedRoute({ session }) {
   if (!session) {
     return <Navigate to="/" replace />;
@@ -23,7 +38,7 @@ function ProtectedRoute({ session }) {
   return <Outlet />;
 }
 
-// Login page route
+// Redirect logged-in users away from login
 function LoginRoute({ session }) {
   if (session) {
     return <Navigate to="/dashboard" replace />;
@@ -32,85 +47,87 @@ function LoginRoute({ session }) {
   return <Login />;
 }
 
+// Main application content
 function AppContent() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Get existing login session
-    supabase.auth.getSession().then(({ data, error }) => {
+    let mounted = true;
+
+    async function getSession() {
+      const { data, error } = await supabase.auth.getSession();
+
+      if (!mounted) return;
+
       if (error) {
         console.error('Session error:', error.message);
       }
 
       setSession(data?.session ?? null);
       setLoading(false);
-    });
+    }
 
-    // Listen for login and logout changes
+    getSession();
+
     const {
-      data: { subscription }
-    } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setSession(session);
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      if (mounted) {
+        setSession(newSession);
         setLoading(false);
       }
-    );
+    });
 
     return () => {
+      mounted = false;
       subscription.unsubscribe();
     };
   }, []);
 
   if (loading) {
-    return (
-      <div style={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-        background: '#f5f0e6',
-        color: '#493723',
-        fontSize: '18px'
-      }}>
-        Loading Driving School Management System...
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   return (
     <Routes>
-      {/* Public login page */}
+      {/* Public route */}
       <Route
         path="/"
         element={<LoginRoute session={session} />}
       />
 
-      {/* Protected pages */}
+      {/* Protected application routes */}
       <Route element={<ProtectedRoute session={session} />}>
-        <Route
-          path="/dashboard"
-          element={<Dashboard />}
-        />
-
-        <Route
-          path="/students"
-          element={<Students />}
-        />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/students" element={<Students />} />
+        <Route path="/instructors" element={<Instructors />} />
+        <Route path="/vehicles" element={<Vehicles />} />
+        <Route path="/lessons" element={<Lessons />} />
+        <Route path="/payments" element={<Payments />} />
       </Route>
 
       {/* Unknown routes */}
       <Route
         path="*"
-        element={<Navigate to={session ? '/dashboard' : '/'} replace />}
+        element={
+          <Navigate
+            to={session ? '/dashboard' : '/'}
+            replace
+          />
+        }
       />
     </Routes>
   );
 }
 
-export default function App() {
+// Root component
+function App() {
   return (
     <BrowserRouter>
       <AppContent />
     </BrowserRouter>
   );
 }
+
+export default App;

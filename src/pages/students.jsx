@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 import './Students.css';
 
@@ -14,12 +15,15 @@ const emptyForm = {
 };
 
 export default function Students() {
+  const navigate = useNavigate();
+
   const [students, setStudents] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -31,69 +35,83 @@ export default function Students() {
     setLoading(true);
     setError('');
 
-    const { data, error } = await supabase
-      .from('students')
-      .select('*')
-      .order('id', { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from('students')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-    if (error) {
-      setError(error.message);
-    } else {
+      if (error) throw error;
+
       setStudents(data || []);
+    } catch (err) {
+      setError(err.message || 'Unable to load students.');
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   function handleChange(e) {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value
+    }));
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
+
     setSaving(true);
     setMessage('');
     setError('');
 
     const studentData = {
-      ...form,
+      full_name: form.full_name.trim(),
+      phone: form.phone.trim(),
       email: form.email.trim() || null,
       address: form.address.trim() || null,
       date_of_birth: form.date_of_birth || null,
+      licence_type: form.licence_type || null,
       joining_date: form.joining_date || null
     };
 
-    let result;
+    try {
+      let result;
 
-    if (editingId) {
-      result = await supabase
-        .from('students')
-        .update(studentData)
-        .eq('id', editingId);
-    } else {
-      result = await supabase
-        .from('students')
-        .insert([studentData]);
-    }
+      if (editingId) {
+        result = await supabase
+          .from('students')
+          .update(studentData)
+          .eq('id', editingId);
+      } else {
+        result = await supabase
+          .from('students')
+          .insert([studentData]);
+      }
 
-    if (result.error) {
-      setError(result.error.message);
-    } else {
+      if (result.error) throw result.error;
+
       setMessage(
         editingId
           ? 'Student updated successfully!'
           : 'Student added successfully!'
       );
 
-      setForm(emptyForm);
-      setEditingId(null);
-      await loadStudents();
-    }
+      setForm({
+        ...emptyForm,
+        joining_date: new Date().toISOString().slice(0, 10)
+      });
 
-    setSaving(false);
+      setEditingId(null);
+
+      await loadStudents();
+    } catch (err) {
+      setError(err.message || 'Unable to save student.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   function handleEdit(student) {
@@ -122,38 +140,56 @@ export default function Students() {
 
     if (!confirmed) return;
 
-    const { error } = await supabase
-      .from('students')
-      .delete()
-      .eq('id', id);
+    setDeletingId(id);
+    setMessage('');
+    setError('');
 
-    if (error) {
-      setError(error.message);
-    } else {
+    try {
+      const { error } = await supabase
+        .from('students')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+
       setMessage('Student deleted successfully!');
+
+      if (editingId === id) {
+        cancelEdit();
+      }
+
       await loadStudents();
+    } catch (err) {
+      setError(err.message || 'Unable to delete student.');
+    } finally {
+      setDeletingId(null);
     }
   }
 
   function cancelEdit() {
     setEditingId(null);
-    setForm(emptyForm);
+    setForm({
+      ...emptyForm,
+      joining_date: new Date().toISOString().slice(0, 10)
+    });
     setMessage('');
     setError('');
   }
 
-  const filteredStudents = students.filter((student) => {
-    const term = search.toLowerCase();
+  const term = search.trim().toLowerCase();
 
-    return (
-      student.full_name?.toLowerCase().includes(term) ||
-      student.phone?.toLowerCase().includes(term) ||
-      student.email?.toLowerCase().includes(term)
-    );
-  });
+  const filteredStudents = students.filter((student) =>
+    [
+      student.full_name,
+      student.phone,
+      student.email,
+      student.licence_type
+    ].some((value) => value?.toLowerCase().includes(term))
+  );
 
   return (
     <div className="students-page">
+
       <header className="students-header">
         <div>
           <h1>Students Management</h1>
@@ -162,7 +198,7 @@ export default function Students() {
 
         <button
           className="back-button"
-          onClick={() => window.history.back()}
+          onClick={() => navigate('/dashboard')}
         >
           Back to Dashboard
         </button>
@@ -171,14 +207,20 @@ export default function Students() {
       <main className="students-content">
 
         <section className="student-form-card">
-          <h2>{editingId ? 'Edit Student' : 'Register New Student'}</h2>
+          <h2>
+            {editingId ? 'Edit Student' : 'Register New Student'}
+          </h2>
 
           {message && (
-            <p className="success-message">{message}</p>
+            <p className="success-message" role="status">
+              {message}
+            </p>
           )}
 
           {error && (
-            <p className="error-message">{error}</p>
+            <p className="error-message" role="alert">
+              {error}
+            </p>
           )}
 
           <form onSubmit={handleSubmit}>
@@ -291,6 +333,7 @@ export default function Students() {
         </section>
 
         <section className="student-list-card">
+
           <div className="student-list-heading">
             <div>
               <h2>Registered Students</h2>
@@ -300,7 +343,7 @@ export default function Students() {
             <input
               className="student-search"
               type="search"
-              placeholder="Search students..."
+              placeholder="Search by name, phone, email or licence..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -347,9 +390,12 @@ export default function Students() {
 
                           <button
                             className="delete-button"
+                            disabled={deletingId === student.id}
                             onClick={() => handleDelete(student.id)}
                           >
-                            Delete
+                            {deletingId === student.id
+                              ? 'Deleting...'
+                              : 'Delete'}
                           </button>
                         </div>
                       </td>
@@ -359,6 +405,7 @@ export default function Students() {
               </table>
             </div>
           )}
+
         </section>
 
       </main>
