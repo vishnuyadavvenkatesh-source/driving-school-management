@@ -16,6 +16,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/dashboard';
 import Students from './pages/students';
 import Instructors from './pages/instructors';
+import Vehicles from './pages/vehicles';
 
 // Protect pages from users who are not logged in
 function ProtectedRoute({ session }) {
@@ -54,7 +55,7 @@ function LoadingScreen() {
   );
 }
 
-// Main application
+// Main application routes and authentication
 function AppContent() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -62,7 +63,7 @@ function AppContent() {
   useEffect(() => {
     let mounted = true;
 
-    // Check existing login session
+    // Get existing Supabase session
     async function getSession() {
       try {
         const { data, error } = await supabase.auth.getSession();
@@ -85,7 +86,7 @@ function AppContent() {
 
     getSession();
 
-    // Listen for authentication changes
+    // Listen for login and logout changes
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange(
@@ -108,13 +109,13 @@ function AppContent() {
   return (
     <Routes>
 
-      {/* Public login route */}
+      {/* Public login page */}
       <Route
         path="/"
         element={<LoginRoute session={session} />}
       />
 
-      {/* Protected routes */}
+      {/* Protected application pages */}
       <Route element={<ProtectedRoute session={session} />}>
 
         <Route
@@ -132,9 +133,14 @@ function AppContent() {
           element={<Instructors />}
         />
 
+        <Route
+          path="/vehicles"
+          element={<Vehicles />}
+        />
+
       </Route>
 
-      {/* Redirect unknown routes */}
+      {/* Handle unknown URLs */}
       <Route
         path="*"
         element={
@@ -149,7 +155,7 @@ function AppContent() {
   );
 }
 
-// Root component
+// Root application component
 export default function App() {
   return (
     <BrowserRouter>
