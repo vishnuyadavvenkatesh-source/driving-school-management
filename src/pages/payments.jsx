@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
-import './Payments.css';
+import './payments.css';
 
 const emptyForm = {
   student_id: '',
@@ -68,6 +68,11 @@ function Payments() {
       return;
     }
 
+    if (!form.student_id) {
+      setError('Please select a student.');
+      return;
+    }
+
     setSaving(true);
 
     const payload = {
@@ -125,6 +130,9 @@ function Payments() {
       return;
     }
 
+    setMessage('');
+    setError('');
+
     const { error: deleteError } = await supabase
       .from('payments')
       .delete()
@@ -169,7 +177,7 @@ function Payments() {
 
   const filteredPayments = payments.filter((payment) => {
     const student = students.find(
-      (item) => item.id === payment.student_id
+      (item) => String(item.id) === String(payment.student_id)
     );
 
     const searchText = [
@@ -376,7 +384,8 @@ function Payments() {
                 <tbody>
                   {filteredPayments.map((payment) => {
                     const student = students.find(
-                      (item) => item.id === payment.student_id
+                      (item) =>
+                        String(item.id) === String(payment.student_id)
                     );
 
                     return (
