@@ -15,6 +15,7 @@ import { supabase } from './supabase';
 import Login from './pages/Login';
 import Dashboard from './pages/dashboard';
 import Students from './pages/students';
+import Instructors from './pages/instructors';
 
 // Protect pages from users who are not logged in
 function ProtectedRoute({ session }) {
@@ -53,7 +54,7 @@ function LoadingScreen() {
   );
 }
 
-// Main application routes and authentication
+// Main application
 function AppContent() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -61,7 +62,7 @@ function AppContent() {
   useEffect(() => {
     let mounted = true;
 
-    // Check existing Supabase login session
+    // Check existing login session
     async function getSession() {
       try {
         const { data, error } = await supabase.auth.getSession();
@@ -84,7 +85,7 @@ function AppContent() {
 
     getSession();
 
-    // Listen for login and logout changes
+    // Listen for authentication changes
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange(
@@ -107,16 +108,15 @@ function AppContent() {
   return (
     <Routes>
 
-      {/* Public login page */}
+      {/* Public login route */}
       <Route
         path="/"
         element={<LoginRoute session={session} />}
       />
 
-      {/* Protected application pages */}
-      <Route
-        element={<ProtectedRoute session={session} />}
-      >
+      {/* Protected routes */}
+      <Route element={<ProtectedRoute session={session} />}>
+
         <Route
           path="/dashboard"
           element={<Dashboard />}
@@ -126,9 +126,15 @@ function AppContent() {
           path="/students"
           element={<Students />}
         />
+
+        <Route
+          path="/instructors"
+          element={<Instructors />}
+        />
+
       </Route>
 
-      {/* Unknown URLs */}
+      {/* Redirect unknown routes */}
       <Route
         path="*"
         element={
@@ -143,7 +149,7 @@ function AppContent() {
   );
 }
 
-// Root application
+// Root component
 export default function App() {
   return (
     <BrowserRouter>
