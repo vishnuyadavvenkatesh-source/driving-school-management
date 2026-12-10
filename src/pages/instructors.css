@@ -258,3 +258,50 @@
     width: 100%;
   }
 }
+
+
+/* Smooth transitions and improved card appearance */
+.instructor-form-card,
+.instructor-list-card {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.instructor-form-card:hover,
+.instructor-list-card:hover {
+  box-shadow: 0 8px 22px rgba(65, 48, 28, 0.10);
+}
+
+/* Better input interaction */
+.instructor-form-grid input,
+.instructor-form-grid textarea,
+.instructor-search {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Improved button interaction */
+.back-button,
+.instructor-form-actions button,
+.edit-button,
+.delete-button {
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.back-button:hover,
+.instructor-form-actions button:hover,
+.edit-button:hover,
+.delete-button:hover {
+  transform: translateY(-2px);
+}
+
+/* Clear keyboard focus for accessibility */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #8b6f47;
+  outline-offset: 3px;
+}
+
+/* Highlight the selected table row */
+.instructor-table tbody tr {
+  transition: background-color 0.2s ease;
+}
