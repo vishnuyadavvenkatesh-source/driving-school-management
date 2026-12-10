@@ -31,3 +31,85 @@ and improve driving school management.
 
 ## Developed By
 Driving School Management Project Team
+# Driving School Management System
+
+## About the Project
+The Driving School Management System is a web-based application developed to simplify and manage the daily activities of a driving school. It helps organise student records, instructor details, driving lessons, schedules and payments in one place.
+
+## Features
+- **Student Management:** Add, view and manage student information.
+- **Instructor Management:** Maintain instructor records.
+- **Driving Lesson Management:** Organise and manage driving lessons.
+- **Schedule Management:** Manage lesson schedules.
+- **Payment Management:** Maintain payment information.
+
+## Technologies Used
+- **Frontend:** React.js
+- **Development Tool:** Vite
+- **Backend:** Supabase
+- **Database:** PostgreSQL
+- **Version Control:** Git and GitHub
+
+## Installation and Setup
+
+1. Clone the repository.
+2. Navigate to the project directory.
+3. Install the required dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Configure the Supabase environment variables in the `.env` file.
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+## Project Objective
+The main objective is to reduce manual paperwork, simplify scheduling and improve the overall management of driving school activities through a digital platform.
+
+## Developed By
+Driving School Management Project Team
+# Driving School Management System
+
+## About the Project
+The Driving School Management System is a web-based application developed to simplify and manage the daily activities of a driving school. It helps organise student records, instructor details, driving lessons, schedules and payments in one place.
+
+## Features
+- **Student Management:** Add, view and manage student information.
+- **Instructor Management:** Maintain instructor records.
+- **Driving Lesson Management:** Organise and manage driving lessons.
+- **Schedule Management:** Manage lesson schedules.
+- **Payment Management:** Maintain payment information.
+
+## Technologies Used
+- **Frontend:** React.js
+- **Development Tool:** Vite
+- **Backend:** Supabase
+- **Database:** PostgreSQL
+- **Version Control:** Git and GitHub
+
+## Installation and Setup
+
+1. Clone the repository.
+2. Navigate to the project directory.
+3. Install the required dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Configure the Supabase environment variables in the `.env` file.
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+## Project Objective
+The main objective is to reduce manual paperwork, simplify scheduling and improve the overall management of driving school activities through a digital platform.
+
+## Developed By
+Driving School Management Project Team
