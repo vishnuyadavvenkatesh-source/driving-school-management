@@ -1,0 +1,143 @@
+
+.dashboard-page {
+  min-height: 100vh;
+  background: #f5f0e6;
+  color: #493723;
+  font-family: Arial, sans-serif;
+}
+
+.dashboard-header {
+  background: #fffaf1;
+  padding: 22px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e4d8c6;
+}
+
+.dashboard-header h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.dashboard-header p {
+  margin: 5px 0 0;
+  color: #907c63;
+}
+
+.logout-button {
+  padding: 11px 22px;
+  background: #8b6f47;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.dashboard-content {
+  max-width: 1200px;
+  margin: auto;
+  padding: 40px 25px;
+}
+
+.welcome-section {
+  margin-bottom: 30px;
+}
+
+.welcome-section h2 {
+  font-size: 27px;
+  margin-bottom: 8px;
+}
+
+.welcome-section p {
+  color: #907c63;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 20px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  background: #fffaf1;
+  border: 1px solid #e4d8c6;
+  border-radius: 13px;
+  padding: 24px;
+  box-shadow: 0 5px 15px rgba(65, 48, 28, 0.05);
+}
+
+.stat-icon {
+  font-size: 32px;
+}
+
+.stat-card p {
+  color: #907c63;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.stat-card h2 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.management-section {
+  margin-top: 45px;
+}
+
+.management-section > h2 {
+  margin-bottom: 20px;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+}
+
+.module-card {
+  background: #fffaf1;
+  border: 1px solid #e4d8c6;
+  border-radius: 12px;
+  padding: 24px;
+  transition: transform 0.2s;
+}
+
+.module-card:hover {
+  transform: translateY(-4px);
+}
+
+.module-card span {
+  font-size: 30px;
+}
+
+.module-card h3 {
+  margin: 15px 0 8px;
+}
+
+.module-card p {
+  color: #907c63;
+  font-size: 14px;
+}
+
+.dashboard-error {
+  margin-bottom: 20px;
+  padding: 14px;
+  background: #fce8e6;
+  color: #b42318;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .dashboard-header {
+    padding: 18px;
+  }
+
+  .dashboard-content {
+    padding: 25px 16px;
+  }
+}
